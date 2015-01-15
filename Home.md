@@ -18,7 +18,7 @@ Torngas 是基于[Tornado](https://github.com/tornadoweb/tornado)的应用开发
 ##**快速入门**
 
 
-* **目录结构**：
+* ####目录结构：
 
         |- app
             +- myapp1
@@ -61,7 +61,7 @@ Torngas 是基于[Tornado](https://github.com/tornadoweb/tornado)的应用开发
 		启动服务后，在浏览器中查看 `127.0.0.1:8000` ,你应该可以看到一个欢迎页面！
 
 
-* **settings配置**：
+* ####settings配置：
 	
 	在项目runserver.py中，你可以指定使用的预设值的默认配置文件，如配置文件在应用根目录app.settings下的setting.py：
 
@@ -73,7 +73,7 @@ Torngas 是基于[Tornado](https://github.com/tornadoweb/tornado)的应用开发
 		
 		project_path = settings.PROJECT_PATH
 
-* **webserver**:
+* ####webserver:
 	
 	最简单的server启动方式：
 		
@@ -92,7 +92,7 @@ Torngas 是基于[Tornado](https://github.com/tornadoweb/tornado)的应用开发
     	serv.load_application(application=None) # 或根据你的需求自定义Application
     	serv.server_start(sockets=None, **kwargs)
 		
-* **app**:
+* ####app:
 	
 	如上述目录结构，您可以在应用根目录下创建多个app模块，假如你建立了应用myapp1，应用目录中**必须**包含 `urls.py`。
 	同时，要加载你的应用，你需要在配置文件中 `INSTALLED_APPS` 元组中增加你的app配置，如你的应用根目录app下存在myapp1，myapp2，则需：
@@ -104,7 +104,7 @@ Torngas 是基于[Tornado](https://github.com/tornadoweb/tornado)的应用开发
 
 	系统启动后，将自动加载myapp1,myapp2中的urls.py下的路由配置。
 
-* **urls**:
+* ####urls:
 
 	每一个app都必须包含一个urls.py的路由表文件。你可以像这样配置路由：
 
@@ -171,7 +171,7 @@ Torngas 是基于[Tornado](https://github.com/tornadoweb/tornado)的应用开发
 			url(r'/user/me/?','user.MeHandler'),
 		)
 	
-* **日志：**
+* ####log：
 
 	torngas支持使用原生tornado日志模块，或torngas基于logging扩展日志，torngas默认启用扩展日志，配置文件中 `LOGGER_CONFIG` 默认设定 `use_tornadolog = False` , 如果为 `True` ,则使用tornado.log模块 。
 
@@ -181,7 +181,7 @@ Torngas 是基于[Tornado](https://github.com/tornadoweb/tornado)的应用开发
 
 	日志配置中的日志HANDLER默认为 `torngas.logger.UsePortRotatingFileHandler` ,在多进程状态下，日志文件名将自动按照端口号区分，通过`LOGGER_CONFIG` 下 `root_dir` 来决定日志目录，若日志`HANDLERS`中filename给定绝对路径或相对路径，则忽略 root_dir 。
 
-* **模板引擎：**
+* ####模板引擎：
 
 	在配置文件 `TEMPLATE_CONFIG` 中配置模板。 其中，`template_engine` 决定使用什么模板加载器(Loader) ,默认为 None，使用自带的模板引擎。 可选择使用 mako 或 jinja2 ，*需要安装依赖库 mako或jinja2* 。
 
@@ -197,7 +197,7 @@ Torngas 是基于[Tornado](https://github.com/tornadoweb/tornado)的应用开发
 		
 		}
 
-* **handler：**
+* ####handler：
 	
 	如果需要使用torngas提供的功能，业务handler需要继承自 `torngas.handler.WebHandler`或 `torngas.handler.ApiHandler` .
 	
@@ -224,13 +224,13 @@ Torngas 是基于[Tornado](https://github.com/tornadoweb/tornado)的应用开发
 		{% end %}
 	
 
-* **中间件：**
+* ####中间件：
 
 	torngas实现了简单的中间件功能，其行为和功能类似于 Django 的中间件。在这里引用一张Django中间件的流程图：
 
-	
+	![Django中间件流程](https://docs.djangoproject.com/en/1.5/_images/middleware.png)
 
-	![Django中间件流程](https://docs.djangoproject.com/en/1.7/_images/middleware.svg)
+
 
 
 	我们可以参考这张图来理解torngas的中间件设计。torngas中间件遵循了类似于Django中间件的设计，但因为框架本身的差异性，torngas中间件
@@ -322,7 +322,7 @@ Torngas 是基于[Tornado](https://github.com/tornadoweb/tornado)的应用开发
 	
 
 
-* **路由模块：**
+* ####路由模块：
 
 	中间件提供了对请求处理流程的干预能力，使得我们可以控制请求过程中的各个方面。但是我们无法从容的对特定请求的特定过程进行干预。路由模块提供了路由级别的请求处理能力。
 	
@@ -357,7 +357,7 @@ Torngas 是基于[Tornado](https://github.com/tornadoweb/tornado)的应用开发
 		如上实例中，请求名为Index 的路由将不执行 `COMMON_MODULES` 中配置的 `httpmodule.auth.AuthModule` 模块，请求满足 `^/user/.*$` 正则的路由不执行 `httpmodule.ipauth.ipblack` 模块。
 
 
-* **缓存：**
+* ####缓存：
 
 	torngas支持使用memcache，redis，file作为缓存。缓存模块来自于对django.cache的包装。相关配置可参考 Django文档。
 
@@ -383,7 +383,7 @@ Torngas 是基于[Tornado](https://github.com/tornadoweb/tornado)的应用开发
 
 		`RedisClient`提供一个原生的client属性，提供基础的，原生的redis-py功能,而`RedisCache` 继承自 `RedisClient` 是提供高层缓存使用，其实现了和 `torngas.cache.backends.memcached.MemcachedCache`相同的接口，且行为和功能一致。如果你需要一些高级的redis方法，请使用RedisClient，如果仅仅需要基础的缓存功能，使用RedisCache即可。RedisCache同样提供client属性。
 
-* **DB：**
+* ####DB：
 
 	torngas提供了对SqlAlchemy支持，模块`torngas.db.dbalchemy`对sqlalchemy进行了基本的封装使其更加易用。同时，torngas提供了一个简单轻量级的db模块basedb，此模块来自与web.py框架的db模块，基本的使用方式可以参考[web.py cookbook](http://webpy.org/cookbook/index.zh-cn),下面主要介绍dbalchemy模块。
 
@@ -473,7 +473,7 @@ Torngas 是基于[Tornado](https://github.com/tornadoweb/tornado)的应用开发
 	使用Sqlalchemy必须在配置中间件中加入：**torngas.middleware.dbalchemy.DBAlchemyMiddleware**
 		
 
-* **异步线程池**
+* ####异步线程池
 
 	tornado本身是异步单线程单进程框架，这样当遇到使用mysql的慢查询时，就会阻塞进程。torngas提供一个简单的方式来用线程池包装同步方法。注：新版tornado中内置了 `concurrent.run_on_executor` 装饰器，可提供同样的功能,torngas提供  `torngas.decorators.async_execute` 来方便使用线程池来异步化你的同步方法。
 
@@ -497,7 +497,7 @@ Torngas 是基于[Tornado](https://github.com/tornadoweb/tornado)的应用开发
 			        return result
 
 
-* **session：**
+* ####session：
 
 	torngas提供一个简单的session功能，session可以使用torngas.cache下的缓存模块或实现了 `torngas.cache.backends.base.BaseCache` 的模块类作为session_store,比如你可以使用memcache、redis或LocalCache缓存来作为session的存储。
 	
