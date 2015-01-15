@@ -18,8 +18,10 @@ Torngas 是基于[Tornado](https://github.com/tornadoweb/tornado)的应用开发
 ##**快速入门**
 
 ###导引：
- 1.[目录结构](#目录结构 "目录结构")
- 2.[settings配置](#settings配置)
+ 1.[目录结构](#user-content-目录结构)
+
+ 2.[settings配置](#user-content-settings配置)
+
 * ####目录结构：
 
         |- app
