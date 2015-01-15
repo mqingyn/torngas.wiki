@@ -2,14 +2,14 @@
 ===========
 
 Torngas 是基于[Tornado](https://github.com/tornadoweb/tornado)的应用开发框架，tornado是一个异步非阻塞的web框架，但是由于其小巧灵活，并没有一个统一，通用的
-应用层框架解决方案。Torngas 大量参考和借鉴了Django的设计模式，形成一套基于tornado的Django like应用层开发框架。
+应用层框架解决方案。Torngas 大量参考和借鉴了Django的设计模式，形成一套基于tornado的Django like应用层开发框架。tornado 建议使用4.0以上版本。
 
 
 
 ##**框架依赖**
 
 * future
-* tornado
+* tornado>=4.0
 
 
 
@@ -193,10 +193,43 @@ Torngas 是基于[Tornado](https://github.com/tornadoweb/tornado)的应用开发
 	
 	如果需要使用torngas提供的功能，业务handler需要继承自 `torngas.handler.WebHandler`或 `torngas.handler.ApiHandler` .
 	
+	WebHandler提供了兼容mako,jinja2模板引擎加载,中间件hook的功能。并额外提供两个方法 `on_prepare` 和 `complete_finish` ,
+	这两个方法分别在 `prepare` 和 `on_finish` 方法执行结束后调用。
+	
+	同时，torngas提供了一个 `FlashMessageMixIn` ，可以配合handler实现消息闪现的功能。你的handler需要继承 `FlashMessageMixIn` ：
+	
+		class MyHandler(FlashMessageMixIn,WebHandler):
+			
+			def get(self):
+				self.flash("Welcome back, %s" % username, 'success')
+	
+		base.html
+		------------
+
+		{% set messages = handler.get_flashed_messages() %}
+		{% if messages %}
+		<div id="flashed">
+			{% for category, msg in messages %}
+			<span class="flash-{{ category }}">{{ msg }}</span>
+			{% end %}
+		</div>
+		{% end %}
+	
 
 * **中间件：**
 
-	torngas实现了简单的中间件功能，其行为和功能类似于 Django 的中间件。
+	torngas实现了简单的中间件功能，其行为和功能类似于 Django 的中间件。在这里引用一张Django中间件的流程图：
+
+	
+
+	![Django中间件流程](https://docs.djangoproject.com/en/1.7/_images/middleware.svg)
+
+
+	我们可以参考这张图来理解torngas的中间件设计。torngas中间件遵循了类似于Django中间件的设计，但因为框架本身的差异性，torngas中间件
+	采用对RequestHandler执行流程中插入hook的方式，中间件默认没有返回值，你可以在需要的请求阶段对请求对象(request或handler)进行处理。
+	*注：要使用中间件功能，你的handler必须继承自 `torngas.handler.WebHandler` 或 `torngas.handler.ApiHandler`
+
+
 	自定义中间件：
 
 		class MyMiddleware(object):
@@ -226,7 +259,7 @@ Torngas 是基于[Tornado](https://github.com/tornadoweb/tornado)的应用开发
 		        """
 		        请求结束后响应时调用，此方法在render之后，finish之前执行，可以对chunk做最后的封装和处理
 		        :param handler: handler对象
-		        :param chunk : 响应内容，chunk为携带响内容的list，不可以直接赋值，
+		        :param chunk : 响应内容，chunk为携带响内容的list，你不可以直接对chunk赋值，
 					可以通过chunk[index]来改写响应内容，或再次执行handler.write()
 		        """
 		    def process_endcall(self, handler, clear):
@@ -235,8 +268,18 @@ Torngas 是基于[Tornado](https://github.com/tornadoweb/tornado)的应用开发
 		        :param handler: handler对象
 		        """
 	
-	编写中间件需实现其中任何一个方法即可，中间件的执行流程中在请求阶段，call,request按照中间件的声明**顺序执行**，
-    在响应过程中，exception，response，endcall和render则是按声明顺序**倒序执行**）
+			def process_exception(self,handler, clear, typ, value, tb):
+		        """
+		        请求过程引发异常时调用，你可以通过这个方法捕获在请求过程中的未捕获异常
+				如果没有中间件实现此方法，则调用tornado RequestHandler.log_exception方法。
+		        :param handler: handler对象
+				:param typ: 等同RequestHandler.log_exception的参数，异常类型值和异常堆栈信息
+				:param value:异常值信息
+				:param tb:异常堆栈
+		        """
+	编写中间件需实现其中任何一个方法即可，中间件的执行流程中在请求阶段，`call` , `request` 按照中间件的声明**顺序执行**，
+    在响应过程中，`exception`，`response` ，`endcall` 和 `render` 则是按声明顺序**倒序执行**） , 在tornado 4.0 中，`process_request`
+    支持异步调用。
 
     在中间件中返回任意真值，如 return 1，则停止当前请求的其余中间件相同方法的执行，进入下一个中间件流程。特别是当finish请求后，需return 1，例如：
 
@@ -277,7 +320,8 @@ Torngas 是基于[Tornado](https://github.com/tornadoweb/tornado)的应用开发
 	
 	需要在中间件中加入 `torngas.httpmodule.httpmodule.HttpModuleMiddleware` 启用路由模块功能。
 
-	自定义路由模块需要继承自 `torngas.httpmodule.BaseHttpModule` ,并实现 `begin_request`， `begin_render` , `begin_response` , `complete_response` 中任意一个方法即可，方法行为和功能类似中间件。
+	自定义路由模块需要继承自 `torngas.httpmodule.BaseHttpModule` ,并实现 `begin_request`， `begin_render` , `begin_response` , `complete_response` 中任意一个方法即可，方法行为和功能类似中间件，同样，
+	`begin_request` 方法在tornado4.0以上版本支持异步调用。
 
 	路由模块配置：
 
@@ -465,3 +509,22 @@ Torngas 是基于[Tornado](https://github.com/tornadoweb/tornado)的应用开发
 		    'secret_key': 'fLjUfxqXtfNoIldA0A0J',
 		    'session_version': 'EtdHjDO1'
 		}
+
+	session使用：
+		torngas会为每个session会话在cookies生成一个TORNADOid和一个VERIFSSID,切必须两个同时被验证通过才能表示会话是有效的。你可以像这样读写session：
+		
+			class LoginHandler(WebHandler):
+				def get(self,uid):
+					self.session['userid'] = uid
+					self.set_expire(3600 * 24 * 30) #30天
+
+			class AuthHandler(WebHandler):
+				def get(self,uid):
+					uid = self.session['userid']
+
+			class LogoutHandler(WebHandler):
+				def get(self,uid):
+					del self.session['userid']
+
+	
+		
