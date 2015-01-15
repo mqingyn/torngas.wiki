@@ -19,7 +19,7 @@ Torngas 是基于[Tornado](https://github.com/tornadoweb/tornado)的应用开发
 
 * 导引：
 
-	* [目录结构](#user-content-目录结构)
+	* [目录结构](#user-content-目录结构示例)
  	* [settings 配置](#user-content-settings配置)
  	* [webserver](#user-content-webserver)
  	* [app](#user-content-app)
@@ -30,20 +30,18 @@ Torngas 是基于[Tornado](https://github.com/tornadoweb/tornado)的应用开发
  	* [中间件](#user-content-中间件)
  	* [路由处理器](#user-content-路由处理器)
  	* [缓存](#user-content-缓存)
- 	* [DB](#user-content-DB)
+ 	* [DB&ORM](#user-content-dborm)
  	* [线程池异步](#user-content-异步线程池)
  	* [session](#user-content-session)
  	
 <br>
 
-* ####目录结构：
+* ####目录结构示例：
 
         |- app
             +- myapp1
-            |   |- __init__.py
             |   |- urls.py
             |   |- handlers
-            |       |- __init__.py
             |       |- hello_china.py
             |       |- hello_usa.py
             |       |- ...
@@ -51,8 +49,9 @@ Torngas 是基于[Tornado](https://github.com/tornadoweb/tornado)的应用开发
             +- myapp2
             |   |- ...
             |
-            |- logs
-            |- middlewares
+            +- logs
+            |
+            +- middlewares
             |   |- ...
             |
             +- settings
@@ -222,7 +221,7 @@ Torngas 是基于[Tornado](https://github.com/tornadoweb/tornado)的应用开发
 	WebHandler提供了兼容mako,jinja2模板引擎加载,中间件hook的功能。并额外提供两个方法 `on_prepare` 和 `complete_finish` ,
 	这两个方法分别在 `prepare` 和 `on_finish` 方法执行结束后调用。
 	
-	同时，torngas提供了一个 `FlashMessageMixIn` ，可以配合handler实现消息闪现的功能。你的handler需要继承 `FlashMessageMixIn` ：
+	同时，torngas提供了一个 `FlashMessageMixIn` ，可以配合handler实现消息闪现的功能,其作用类似flask中的flash。你的handler需要继承 `FlashMessageMixIn` ：
 	
 		class MyHandler(FlashMessageMixIn,WebHandler):
 			
@@ -352,7 +351,7 @@ Torngas 是基于[Tornado](https://github.com/tornadoweb/tornado)的应用开发
 	路由处理器配置：
 
 
-	* 全局路由处理器：通用路由处理器会处理所有请求的对应过程。行为等同于中间件，但是不同的是，在响应阶段，处理方法同于中间件是倒序执行，而是**顺序执行**。
+	* 全局路由处理器：通用路由处理器会处理所有请求的对应过程。行为等同于中间件，但是不同的是，在响应阶段，处理方法不同于中间件是倒序执行，而是**顺序执行**，同时需要注意的是，全局路由处理器总是优先于特定路由处理器之前执行。
 
 
 			COMMON_MODULES = ( 
@@ -360,7 +359,7 @@ Torngas 是基于[Tornado](https://github.com/tornadoweb/tornado)的应用开发
 				'httpmodule.ipauth.ipblack',
 			)
 	
-	* 特定路由处理器：根据配置在具体的路由请求中使用。
+	* 特定路由处理器：根据配置在具体的路由请求中使用，格式为 `'正则path或路由name':['module1','!module2',]`。
 
 			
 			ROUTE_MODULES = {
@@ -401,9 +400,9 @@ Torngas 是基于[Tornado](https://github.com/tornadoweb/tornado)的应用开发
 
 		`RedisClient`提供一个原生的client属性，提供基础的，原生的redis-py功能,而`RedisCache` 继承自 `RedisClient` 是提供高层缓存使用，其实现了和 `torngas.cache.backends.memcached.MemcachedCache`相同的接口，且行为和功能一致。如果你需要一些高级的redis方法，请使用RedisClient，如果仅仅需要基础的缓存功能，使用RedisCache即可。RedisCache同样提供client属性。
 
-* ####DB：
+* ####DB&ORM：
 
-	torngas提供了对SqlAlchemy支持，模块`torngas.db.dbalchemy`对sqlalchemy进行了基本的封装使其更加易用。同时，torngas提供了一个简单轻量级的db模块basedb，此模块来自与web.py框架的db模块，基本的使用方式可以参考[web.py cookbook](http://webpy.org/cookbook/index.zh-cn),下面主要介绍dbalchemy模块。
+	torngas提供了对SqlAlchemy ORM的支持，模块`torngas.db.dbalchemy`对sqlalchemy进行了基本的封装使其更加易用。同时，torngas提供了一个简单轻量级的db模块basedb，此模块来自与web.py框架的db模块，基本的使用方式可以参考[web.py cookbook](http://webpy.org/cookbook/index.zh-cn),下面主要介绍dbalchemy模块。
 
 	数据库配置：
 
